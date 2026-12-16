@@ -1,0 +1,52 @@
+# CI: компіляція й усі тести (разом із Testcontainers) на кожен PR і на кожен пуш у main.
+# Назва джоба «build» — це і є статус-перевірка, яку main вимагає перед мерджем.
+name: CI
+
+on:
+  pull_request:
+  # Пуш у main (тобто мердж PR) теж збираємо: так кеш Gradle оновлюється з main,
+  # а PR-збірки його лише читають.
+  push:
+    branches: [main]
+
+# Новий пуш у той самий PR скасовує стару збірку: результат старого коміту вже нікому не потрібен.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Мінімальні права токена: CI лише читає код.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # Запобіжник від завислого тесту: без нього джоб висить до 6 годин.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # JDK 25 (Temurin). Toolchain у build.gradle.kts знайде саме його, нічого не завантажуючи.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      # Кеш Gradle User Home (wrapper, залежності) і перевірка, що gradle-wrapper.jar справжній.
+      # 'basic' — відкрита реалізація поверх actions/cache; дефолт 'enhanced' — комерційна бібліотека.
+      # Кеш пишеться лише з main, у PR — тільки читається (дефолт setup-gradle).
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      # build = compileJava + test + check + bootJar. Docker на ubuntu-latest уже є,
+      # тож Testcontainers піднімає Postgres сам, як і локально.
+      - run: ./gradlew build
+
+      # Якщо тести впали — HTML-звіт можна скачати зі сторінки запуску.
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: build/reports/tests/
+          retention-days: 7
