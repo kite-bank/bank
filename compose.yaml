@@ -1,0 +1,27 @@
+# Локальна інфраструктура для розробки: docker compose up -d
+# Облікові дані — лише для локальної машини; у застосунку ті самі значення
+# стоять дефолтами в application.yaml.
+services:
+  postgres:
+    # Мажорну версію фіксуємо: Flyway підтримує нові версії Postgres із запізненням.
+    # Ту саму версію бере Testcontainers у тестах (TestcontainersConfiguration).
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: kite
+      POSTGRES_USER: kite
+      POSTGRES_PASSWORD: kite
+    ports:
+      - "5432:5432"
+    volumes:
+      # Іменований том: дані переживають `docker compose down` (стерти — `down -v`).
+      # З Postgres 18 дані лежать у підтеці версії, тому монтуємо /var/lib/postgresql.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      # `docker compose up -d --wait` чекатиме, доки база реально прийматиме з'єднання.
+      test: ["CMD-SHELL", "pg_isready -U kite -d kite"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
