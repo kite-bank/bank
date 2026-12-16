@@ -36,8 +36,21 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	// Ядро Modulith: розпізнає модулі за пакетами ua.kite.bank.<модуль>.
 	implementation("org.springframework.modulith:spring-modulith-starter-core")
+	// DataSource (пул HikariCP), JdbcClient і транзакції. JPA чи ні — вирішимо з customers/ledger.
+	implementation("org.springframework.boot:spring-boot-starter-jdbc")
+	// Boot 4 виніс автоконфігурацію Flyway в окремий стартер: міграції з db/migration на старті.
+	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	// Від Flyway 10 підтримка кожної СУБД — окремий модуль; без нього «Unsupported Database».
+	implementation("org.flywaydb:flyway-database-postgresql")
+	// JDBC-драйвер потрібен лише під час виконання: у коді ми з ним напряму не працюємо.
+	runtimeOnly("org.postgresql:postgresql")
 
 	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	// @ServiceConnection: Boot сам бере URL/логін/пароль із контейнера, без властивостей.
+	testImplementation("org.springframework.boot:spring-boot-testcontainers")
+	// Testcontainers 2.x: модуль Postgres (Boot керує версією).
+	testImplementation("org.testcontainers:testcontainers-postgresql")
+	testImplementation("org.testcontainers:testcontainers-junit-jupiter")
 	// verify(), @ApplicationModuleTest, Scenario — знадобляться для тестів меж модулів.
 	testImplementation("org.springframework.modulith:spring-modulith-starter-test")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")

@@ -5,12 +5,21 @@
 
 ## Запуск
 
-Потрібна лише JDK 25: Gradle wrapper завантажить потрібну версію Gradle сам.
+Потрібні JDK 25 і Docker. Gradle wrapper завантажить потрібну версію Gradle сам.
 
 ```bash
-./gradlew build     # компіляція й тести
-./gradlew bootRun   # застосунок на http://localhost:8080
+docker compose up -d --wait   # Postgres 18 на localhost:5432 (БД, логін і пароль: kite)
+./gradlew bootRun             # застосунок на http://localhost:8080, Flyway накочує міграції
+./gradlew build               # компіляція й тести; тести самі піднімають Postgres (Testcontainers)
+docker compose down           # зупинити; `down -v` — ще й стерти дані
 ```
+
+Підключення до іншої бази: змінні `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
+
+## Міграції
+
+Flyway, файли в `src/main/resources/db/migration`: `V<номер>__<опис>.sql`.
+Застосовану міграцію не редагуємо: будь-яка зміна схеми — новий файл.
 
 ## Структура
 

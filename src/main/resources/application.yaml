@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: bank
+  datasource:
+    # Дефолти збігаються з compose.yaml; на інших середовищах перевизначаються
+    # змінними оточення DB_URL / DB_USERNAME / DB_PASSWORD.
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/kite}
+    username: ${DB_USERNAME:kite}
+    password: ${DB_PASSWORD:kite}
+  flyway:
+    # Явно, хоча це й дефолт: усі міграції лежать тут, по одній історії на базу.
+    locations: classpath:db/migration
