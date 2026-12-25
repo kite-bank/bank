@@ -6,7 +6,7 @@
  */
 @ApplicationModule(
 		displayName = "Customers",
-		allowedDependencies = { "auth", "shared" })
+		allowedDependencies = { "auth", "auth :: security", "shared" })
 package ua.kite.bank.customers;
 
 import org.springframework.modulith.ApplicationModule;
