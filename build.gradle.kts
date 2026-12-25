@@ -36,8 +36,10 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	// Ядро Modulith: розпізнає модулі за пакетами ua.kite.bank.<модуль>.
 	implementation("org.springframework.modulith:spring-modulith-starter-core")
-	// DataSource (пул HikariCP), JdbcClient і транзакції. JPA чи ні — вирішимо з customers/ledger.
-	implementation("org.springframework.boot:spring-boot-starter-jdbc")
+	// Spring Data JPA (Hibernate) для CRUD-модулів; усередині — той самий starter-jdbc, тож JdbcClient теж є.
+	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	// Bean Validation: @Valid на тілах запитів.
+	implementation("org.springframework.boot:spring-boot-starter-validation")
 	// Boot 4 виніс автоконфігурацію Flyway в окремий стартер: міграції з db/migration на старті.
 	implementation("org.springframework.boot:spring-boot-starter-flyway")
 	// Від Flyway 10 підтримка кожної СУБД — окремий модуль; без нього «Unsupported Database».

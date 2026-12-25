@@ -10,3 +10,9 @@ spring:
   flyway:
     # Явно, хоча це й дефолт: усі міграції лежать тут, по одній історії на базу.
     locations: classpath:db/migration
+  jpa:
+    # Сесія живе лише в межах @Transactional сервісу, а не до кінця HTTP-запиту.
+    open-in-view: false
+    hibernate:
+      # Схему створює Flyway; Hibernate лише звіряє з нею сутності на старті.
+      ddl-auto: validate

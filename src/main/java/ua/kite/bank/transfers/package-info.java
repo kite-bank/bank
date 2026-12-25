@@ -6,7 +6,7 @@
  */
 @ApplicationModule(
 		displayName = "Transfers",
-		allowedDependencies = { "accounts", "ledger", "fx", "shared" })
+		allowedDependencies = { "accounts", "ledger", "fx", "auth :: security", "shared" })
 package ua.kite.bank.transfers;
 
 import org.springframework.modulith.ApplicationModule;
